@@ -1,0 +1,33 @@
+# EuroLeague Fantasy helper: settings
+# ---------------------------------------------------------------
+# The game rules below are my best guess: the official rules page
+# blocks automated readers. CHECK THEM against the app and edit.
+
+season: 2026            # 2026 = the 2026/27 season (EuroLeague code E2026)
+
+rules:
+  squad_size: 10        # players in the squad
+  budget: 100.0         # credits
+  positions:            # how many of each position the squad must have
+    G: 4                # guards
+    F: 4                # forwards
+    C: 2                # centers
+  max_per_team: 3       # at most this many players from one club
+  starters: 5           # players whose points count (rest is bench)
+  captain_multiplier: 2 # the captain's points count this many times
+  max_transfers: 2      # used only when data/my_team.csv lists your squad
+
+# Fantasy points: the game scores players on PIR (performance index
+# rating, "Valuation" in the box score). Change only if your game differs.
+points: PIR
+
+model:
+  half_life_games: 6    # recent form: a game 6 games ago counts half
+  prior_games: 4        # shrinkage: a new player starts as 4 "average" games
+  availability_games: 6 # recent team games used to judge if a player plays
+  questionable_factor: 0.5   # expected points kept for a doubtful player
+  opponent_prior_games: 10   # shrinkage of the opponent effect
+
+injuries:
+  # RotoWire's EuroLeague injury list. Fetched twice a week, for personal use.
+  url: "https://www.rotowire.com/euro/tables/injury-report.php?team=ALL&pos=ALL"

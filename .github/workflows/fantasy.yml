@@ -1,0 +1,67 @@
+name: Fantasy picks
+
+on:
+  schedule:
+    - cron: "0 8 * * 6"    # Saturday 08:00 UTC: the round is over, pull the results
+    - cron: "0 10 * * 2"   # Tuesday 10:00 UTC: fresh injuries + picks before the deadline
+  workflow_dispatch:        # "Run workflow" button, for double-round weeks
+
+permissions:
+  contents: write           # to commit the new data and report back
+
+concurrency:
+  group: fantasy
+  cancel-in-progress: false
+
+jobs:
+  picks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true   # pre-built Linux binaries: fast installs
+
+      - name: Fonts used by the ggbasket theme
+        run: |
+          mkdir -p ~/.local/share/fonts
+          base=https://github.com/google/fonts/raw/main/ofl
+          for f in firasans/FiraSans-Regular.ttf firasans/FiraSans-Bold.ttf \
+                   firasanscondensed/FiraSansCondensed-Regular.ttf firasanscondensed/FiraSansCondensed-Bold.ttf \
+                   "robotomono/RobotoMono%5Bwght%5D.ttf"; do
+            curl -sSfL "$base/$f" -o ~/.local/share/fonts/$(basename "$f" | sed 's/%5B/[/;s/%5D/]/') || echo "skip $f"
+          done
+          fc-cache -f
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::dplyr
+            any::tidyr
+            any::readr
+            any::purrr
+            any::httr2
+            any::jsonlite
+            any::yaml
+            any::lpSolve
+            any::stringi
+            any::ggplot2
+            any::ggrepel
+            any::ggtext
+            any::ragg
+            github::loukesio/ltc-color-palettes
+            github::loukesio/ggbasket
+
+      - name: Download data, model, pick, draw
+        run: Rscript run.R
+
+      - name: Commit the new data and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          git diff --cached --quiet && echo "Nothing new" && exit 0
+          git commit -m "Picks for the next round ($(date -u +%F))"
+          git push
