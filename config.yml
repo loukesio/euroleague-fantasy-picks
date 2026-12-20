@@ -1,20 +1,27 @@
 # EuroLeague Fantasy helper: settings
 # ---------------------------------------------------------------
-# The game rules below are my best guess: the official rules page
-# blocks automated readers. CHECK THEM against the app and edit.
+# Rules read from the game's own config (fantaking-api.dunkest.com,
+# league 10 = EuroLeague) on 2026-12-20. The budget is not public: it is
+# read from your account once the login token is set (see README).
 
 season: 2026            # 2026 = the 2026/27 season (EuroLeague code E2026)
 
 rules:
-  squad_size: 10        # players in the squad
-  budget: 100.0         # credits
-  positions:            # how many of each position the squad must have
+  squad_size: 10        # players, plus 1 head coach (the coach is not picked yet)
+  budget: 100.0         # credits: placeholder until read from your account
+  positions:            # players of each position in the squad
     G: 4                # guards
     F: 4                # forwards
     C: 2                # centers
-  max_per_team: 3       # at most this many players from one club
+  max_per_team: 6       # at most this many players from one club
   starters: 5           # players whose points count (rest is bench)
-  captain_multiplier: 2 # the captain's points count this many times
+  formations:           # allowed starting fives, guards-forwards-centers
+    - [1, 2, 2]
+    - [1, 3, 1]
+    - [2, 1, 2]
+    - [2, 2, 1]
+    - [3, 1, 1]
+  captain_multiplier: 2 # the captain's points count double
   max_transfers: 2      # used only when data/my_team.csv lists your squad
 
 # Fantasy points: the game scores players on PIR (performance index

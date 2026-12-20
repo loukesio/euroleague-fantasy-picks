@@ -32,9 +32,11 @@ pick_squad <- function(xp, prices, cfg, my_team = NULL) {
     return(NULL)
   }
   squad <- pool[sol$solution > 0.5, ] |> arrange(desc(xp))
+  starters <- best_five(squad, r$formations)
   squad |>
-    mutate(role = if_else(row_number() <= r$starters, "Starter", "Bench"),
-           captain = row_number() == 1,
+    mutate(role = if_else(player_id %in% starters, "Starter", "Bench")) |>
+    arrange(desc(role == "Starter"), desc(xp)) |>
+    mutate(captain = row_number() == 1,
            in_my_team = if (is.null(my_team)) NA else player_id %in% my_team$player_id)
 }
 
@@ -45,4 +47,17 @@ transfers <- function(squad, my_team, xp) {
     left_join(xp |> select(player_id, name, team, pos, xp, status), by = "player_id")
   inn <- squad |> filter(!player_id %in% my_team$player_id)
   list(sell = out, buy = inn)
+}
+
+# Best starting five that fits one of the allowed formations (G-F-C)
+best_five <- function(squad, formations) {
+  best <- NULL; best_pts <- -Inf
+  for (f in formations) {
+    pick <- c(head(squad$player_id[squad$pos == "G"], f[[1]]),
+              head(squad$player_id[squad$pos == "F"], f[[2]]),
+              head(squad$player_id[squad$pos == "C"], f[[3]]))
+    pts <- sum(squad$xp[squad$player_id %in% pick])
+    if (length(pick) == sum(unlist(f)) && pts > best_pts) { best <- pick; best_pts <- pts }
+  }
+  best
 }
