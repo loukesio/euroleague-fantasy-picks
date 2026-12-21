@@ -28,6 +28,10 @@ so the model predicts PIR and converts it to fantasy points.
 
 ## Settings
 
+Every run picks the best fresh squad for **100 credits**. In the game the budget grows as
+your players gain value, but we deliberately rebuild around 100 each week.
+
+
 - **`config.yml`**: the game's rules (4 guards, 4 forwards, 2 centers + 1 head coach;
   max 6 per club; starters in a 1-2-2 … 3-1-1 formation; captain ×2) and the model's knobs.
 - **`data/my_team.csv`** (optional): your current squad (`player_id,name`). The picks then stay

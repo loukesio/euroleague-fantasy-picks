@@ -1,14 +1,14 @@
 # EuroLeague Fantasy helper: settings
 # ---------------------------------------------------------------
 # Rules read from the game's own config (fantaking-api.dunkest.com,
-# league 10 = EuroLeague) on 2026-12-20. The budget is not public: it is
-# read from your account once the login token is set (see README).
+# league 10 = EuroLeague) on 2026-12-20.
 
 season: 2026            # 2026 = the 2026/27 season (EuroLeague code E2026)
 
 rules:
   squad_size: 10        # players, plus 1 head coach (the coach is not picked yet)
-  budget: 100.0         # credits: placeholder until read from your account
+  budget: 100.0         # credits. The real budget grows as your players gain value; we
+                        # choose to build the best fresh squad for 100 every week.
   positions:            # players of each position in the squad
     G: 4                # guards
     F: 4                # forwards
