@@ -6,7 +6,7 @@
 season: 2026            # 2026 = the 2026/27 season (EuroLeague code E2026)
 
 rules:
-  squad_size: 10        # players, plus 1 head coach (the coach is not picked yet)
+  squad_size: 10        # players, plus 1 head coach (added when prices come from the game)
   budget: 100.0         # credits. The real budget grows as your players gain value; we
                         # choose to build the best fresh squad for 100 every week.
   positions:            # players of each position in the squad
