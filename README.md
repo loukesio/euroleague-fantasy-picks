@@ -11,17 +11,27 @@ with ggbasket-styled charts, is published on GitHub Pages from `docs/`.
 | Tuesday 10:00 | fresh injuries and picks before the deadline |
 | by hand | *Actions → Fantasy picks → Run workflow*, for double-round weeks |
 
-## What you keep up to date
+## Prices come from the game itself
 
-- **`config.yml`**: the game rules (budget, positions, max per club, captain, transfers).
-  They are a best guess, so check them against the app once.
-- **`data/prices.csv`**: one row per player, with the `price` column filled in by hand. New
-  signings are added automatically with an empty price. Players without a price are still
-  modelled but can't be picked. With fewer priced players than a full squad, the report
-  ignores the budget.
-- **`data/my_team.csv`** (optional): your current squad (`player_id,name`). When it exists,
-  the picks stay within `max_transfers` changes of it and the report lists who to sell and buy.
-  See `data/my_team.example.csv`.
+Prices, injuries, chance to play and head coaches are read from the EuroLeague Fantasy
+Challenge's own data (`fantaking-api.dunkest.com`, league 10). Reading them needs a login
+token, kept as the encrypted repository secret `FANTASY_TOKEN`, or locally in
+`~/.euroleague_fantasy_token`. It is only ever used to read. Prices change every round, so each
+run saves them to `data/prices.csv` and adds them to `data/price_history.csv`.
+
+If the token expires, the report says so. Log in on the fantasy site, copy the new token and run
+`gh secret set FANTASY_TOKEN -R loukesio/euroleague-fantasy-picks`. Without a token the run
+still works but ignores the budget.
+
+The game's points are almost exactly 1.06 × PIR (checked against its own season averages),
+so the model predicts PIR and converts it to fantasy points.
+
+## Settings
+
+- **`config.yml`**: the game's rules (4 guards, 4 forwards, 2 centers + 1 head coach;
+  max 6 per club; starters in a 1-2-2 … 3-1-1 formation; captain ×2) and the model's knobs.
+- **`data/my_team.csv`** (optional): your current squad (`player_id,name`). The picks then stay
+  within `max_transfers` changes, and the report lists who to sell and buy.
 
 ## How the expected points are made (`R/model.R`)
 
@@ -29,8 +39,8 @@ with ggbasket-styled charts, is published on GitHub Pages from `docs/`.
    Recent games count more: a game 6 rounds ago counts half.
 2. **Shrinkage**: the form is pulled toward the position average as if the player had also
    played 4 average games. A hot two-game start doesn't fool it.
-3. **Chance to play**: the share of his team's last 6 games in which he got minutes. A player
-   listed OUT gets 0; a doubtful one gets half.
+3. **Chance to play**: the share of his team's last 6 games in which he got minutes, capped by
+   the game's own chance-to-play. A player the game lists as injured gets 0.
 4. **Matchup**: the next opponent's PIR allowed (shrunk) and home or away.
 
 Expected points = chance to play × form × matchup, summed over his games in the round.
@@ -39,7 +49,8 @@ The squad comes from an integer programme (`R/optimise.R`, lpSolve).
 ## Data
 
 - Box scores, schedule and rosters: the EuroLeague's public live API (`api-live.euroleague.net`, `live.euroleague.net/api`).
-- Injuries: RotoWire's EuroLeague injury report, fetched twice a week for personal use.
+- Prices, availability, coaches: the EuroLeague Fantasy Challenge (read-only, with the login token).
+- Injury reasons: RotoWire's EuroLeague injury report, fetched twice a week for personal use.
 
 ## Run it locally
 

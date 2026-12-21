@@ -34,8 +34,8 @@ pick_squad <- function(xp, prices, cfg, my_team = NULL) {
   squad <- pool[sol$solution > 0.5, ] |> arrange(desc(xp))
   starters <- best_five(squad, r$formations)
   squad |>
-    mutate(role = if_else(player_id %in% starters, "Starter", "Bench")) |>
-    arrange(desc(role == "Starter"), desc(xp)) |>
+    mutate(role = case_when(pos == "HC" ~ "Coach", player_id %in% starters ~ "Starter", TRUE ~ "Bench")) |>
+    arrange(factor(role, c("Starter", "Bench", "Coach")), desc(xp)) |>
     mutate(captain = row_number() == 1,
            in_my_team = if (is.null(my_team)) NA else player_id %in% my_team$player_id)
 }

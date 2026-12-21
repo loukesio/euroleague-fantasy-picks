@@ -55,6 +55,8 @@ jobs:
             github::loukesio/ggbasket
 
       - name: Download data, model, pick, draw
+        env:
+          FANTASY_TOKEN: ${{ secrets.FANTASY_TOKEN }}   # read-only use: prices and availability
         run: Rscript run.R
 
       - name: Commit the new data and report

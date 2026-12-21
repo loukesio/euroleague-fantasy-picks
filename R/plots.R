@@ -4,12 +4,15 @@
 suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(ggbasket); library(ggrepel) })
 
 # Validated with the dataviz palette checker (all checks pass on white)
-pos_col <- c(G = "#0089a8", F = "#d1495b", C = "#b8860b")
-pos_name <- c(G = "Guards", F = "Forwards", C = "Centers")
+pos_col <- c(G = "#0089a8", F = "#d1495b", C = "#b8860b", HC = "#4a4a4a")
+pos_name <- c(G = "Guards", F = "Forwards", C = "Centers", HC = "Coach")
+
+# "fantasy points" once prices come from the game (the model is calibrated), else "PIR"
+units <- function() getOption("fantasy.units", "PIR")
 
 pos_subtitle <- function() {
   paste(colour_text(pos_name["G"], pos_col["G"]), colour_text(pos_name["F"], pos_col["F"]),
-        colour_text(pos_name["C"], pos_col["C"]), sep = " · ")
+        colour_text(pos_name["C"], pos_col["C"]), colour_text(pos_name["HC"], pos_col["HC"]), sep = " · ")
 }
 
 short_name <- function(x) {  # "MOTLEY, JOHNATHAN" -> "J. Motley"
@@ -27,7 +30,7 @@ player_label <- function(name, team) {
 }
 
 cap <- function(cfg) ggbasket_caption(
-  sprintf("EuroLeague API (box scores, schedule) · RotoWire (injuries) · %s", format(Sys.Date(), "%d %b %Y")),
+  sprintf("EuroLeague API · EuroLeague Fantasy Challenge · RotoWire · %s", format(Sys.Date(), "%d %b %Y")),
   note = "Expected points = recent form (shrunk to the position average) × chance to play × matchup")
 
 # 1. The suggested line-up: one row per player, dot = expected PIR, bar = 80% range
@@ -48,11 +51,11 @@ plot_lineup <- function(board, cfg, title_round) {
     geom_text(aes(x = hi, label = detail), hjust = 0, nudge_x = 0.8, size = 3, colour = "#5A5A5A") +
     scale_colour_manual(values = pos_col, guide = "none") +
     scale_x_continuous(expand = expansion(mult = c(0.02, 0.3))) +
-    labs(title = sprintf("Round %d: captain %s, expected %.0f PIR %s", title_round,
-                         short_name(cpt$name), cpt$xp, cpt$opp_label),
-         subtitle = paste0(pos_subtitle(), ". Dot: expected PIR this round. Band: 8 in 10 of his games",
+    labs(title = sprintf("Round %d: captain %s, expected %.0f %s %s", title_round,
+                         short_name(cpt$name), cpt$xp, units(), cpt$opp_label),
+         subtitle = paste0(pos_subtitle(), ". Dot: expected ", units(), " this round. Band: 8 in 10 of his games",
                            " land inside it. Above the dashed line: the starters."),
-         x = "Expected PIR this round", y = NULL, caption = cap(cfg)) +
+         x = paste("Expected", units(), "this round"), y = NULL, caption = cap(cfg)) +
     theme_ggbasket(grid = "x")
 }
 
@@ -76,7 +79,7 @@ plot_value <- function(xp, prices, squad, cfg) {
          subtitle = paste0("Every priced player in grey; the suggested squad in colour (", pos_subtitle(),
                            "). Above the dashed line = more points than the price suggests.",
                            if (nrow(best)) sprintf(" Best bargain left out: **%s**.", short_name(best$name)) else ""),
-         x = "Price (credits)", y = "Expected PIR this round", caption = cap(cfg)) +
+         x = "Price (credits)", y = paste("Expected", units(), "this round"), caption = cap(cfg)) +
     theme_ggbasket()
 }
 
@@ -116,8 +119,8 @@ plot_injuries <- function(xp, cfg, n = 14) {
     scale_x_continuous(expand = expansion(mult = c(0.02, 0.35))) +
     labs(title = sprintf("%d players are on the injury list; %s is the biggest loss",
                          sum(!is.na(xp$status)), short_name(top$name)),
-         subtitle = paste0("Faded bar: expected PIR if fit. Dot: what the model now expects. ",
+         subtitle = paste0("Faded bar: expected ", units(), " if fit. Dot: what the model now expects. ",
                            pos_subtitle(), "."),
-         x = "Expected PIR this round", y = NULL, caption = cap(cfg)) +
+         x = paste("Expected", units(), "this round"), y = NULL, caption = cap(cfg)) +
     theme_ggbasket(grid = "x")
 }

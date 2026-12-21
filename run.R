@@ -12,34 +12,77 @@ dir.create("docs/fig", recursive = TRUE, showWarnings = FALSE)
 schedule <- fetch_schedule(cfg$season)
 roster   <- fetch_roster(cfg$season)
 box      <- fetch_boxscores(cfg$season, schedule)
-injuries <- fetch_injuries(cfg$injuries$url, roster)
+injuries <- fetch_injuries(cfg$injuries$url, roster)   # RotoWire: the reason for an injury
+
+# ---- the fantasy game: prices, availability, coaches -------------------------
+token <- fantasy_token()
+fk <- if (is.null(token)) { message("No fantasy login token: prices from data/prices.csv"); NULL } else
+  tryCatch(fetch_fantasy_players(token),
+           error = function(e) { message("Fantasy prices not read: ", conditionMessage(e)); NULL })
+token_problem <- !is.null(token) && is.null(fk)
+
+if (!is.null(fk)) {
+  fk_m <- match_fantasy_players(fk, roster)
+  # the game's own list decides who is out; RotoWire only adds the reason
+  injuries <- fk_m |>
+    filter(injured | prob_play < 1) |>
+    transmute(player_id, status = if_else(injured | prob_play == 0, "OUT", "Doubtful")) |>
+    left_join(injuries |> select(player_id, injury), by = "player_id") |>
+    mutate(injury = coalesce(injury, "listed by the game"))
+  prices <- fk_m |> select(player_id, price)
+  write_csv(fk |> select(fk_id, first, last, pos, fk_team, price, avg_fpts, injured, prob_play, popularity, matchday) |>
+              left_join(fk_m |> select(fk_id, player_id), by = "fk_id"),
+            "data/prices.csv")
+  # prices move every round: keep their history
+  hist <- fk |> transmute(date = Sys.Date(), matchday, fk_id, name = paste(first, last), price)
+  old <- if (file.exists("data/price_history.csv")) read_csv("data/price_history.csv", show_col_types = FALSE) else NULL
+  write_csv(bind_rows(old, hist) |> distinct(matchday, fk_id, .keep_all = TRUE), "data/price_history.csv")
+} else {
+  prices <- if (file.exists("data/prices.csv")) read_csv("data/prices.csv", show_col_types = FALSE) |>
+    select(any_of(c("player_id", "price"))) |> filter(!is.na(player_id)) else tibble(player_id = character(), price = numeric())
+}
 write_csv(schedule, "data/schedule.csv")
 write_csv(roster, "data/roster.csv")
 write_csv(injuries, "data/injuries.csv")
-
-# prices: kept by hand. A template with every player is made the first time,
-# and new players are added (with an empty price) when they join.
-prices_file <- "data/prices.csv"
-prices <- if (file.exists(prices_file)) read_csv(prices_file, show_col_types = FALSE,
-                                                 col_types = cols(player_id = "c", price = "d")) else
-  tibble(player_id = character(), price = numeric())
-new_players <- roster |> filter(!player_id %in% prices$player_id) |> mutate(price = NA_real_)
-if (nrow(new_players)) {
-  prices <- bind_rows(prices, new_players |> select(player_id, name, team, pos, price)) |> arrange(team, name)
-  write_csv(prices, prices_file, na = "")
-}
 my_team <- if (file.exists("data/my_team.csv")) read_csv("data/my_team.csv", show_col_types = FALSE) else NULL
 
 # ---- model and picks -----------------------------------------------------
 xp <- expected_points(box, schedule, roster, injuries, cfg)
 target <- unique(xp$round)
-has_prices <- sum(!is.na(prices$price)) >= cfg$rules$squad_size
 
+if (!is.null(fk)) {
+  # 1. the game's chance-to-play; 2. PIR converted to the game's fantasy points
+  xp <- xp |> left_join(fk_m |> select(player_id, prob_play), by = "player_id") |>
+    mutate(p_play = if_else(!is.na(prob_play) & prob_play < 1, pmin(p_play, prob_play), p_play))
+  to_fpts <- fantasy_calibration(xp, fk_m)
+  xp <- xp |> mutate(xp = n_games * p_play * to_fpts(per_game),
+                     xp_if_fit = n_games * to_fpts(per_game),
+                     lo = n_games * to_fpts(per_game - 1.2816 * sd),
+                     hi = n_games * to_fpts(per_game + 1.2816 * sd)) |>
+    arrange(desc(xp))
+  options(fantasy.units = "fantasy points")
+
+  # head coaches: their season average, if their team plays this round
+  team_map <- fk_m |> left_join(roster |> select(player_id, team), by = "player_id") |>
+    count(fk_team, team) |> group_by(fk_team) |> slice_max(n, n = 1, with_ties = FALSE) |> select(fk_team, team)
+  team_games <- xp |> distinct(team, n_games, opp_label)
+  coaches <- fk |> filter(pos == "HC") |> left_join(team_map, by = "fk_team") |>
+    left_join(team_games, by = "team") |>
+    transmute(player_id = paste0("HC", fk_id), name = toupper(paste0(last, ", ", first)), team, pos,
+              n_games = coalesce(n_games, 0L), opp_label, p_play = 1,
+              xp = n_games * avg_fpts, xp_if_fit = xp, lo = xp, hi = xp, price)
+  xp <- bind_rows(xp, coaches |> select(-price))
+  prices <- bind_rows(prices, coaches |> select(player_id, price))
+  cfg$rules$positions$HC <- 1
+  cfg$rules$squad_size <- cfg$rules$squad_size + 1
+}
+
+has_prices <- sum(!is.na(prices$price)) >= cfg$rules$squad_size
 squad <- if (has_prices) pick_squad(xp, prices, cfg, my_team) else NULL
 if (is.null(squad)) {
   # no usable prices: best squad by the position and club rules, budget ignored
   free_cfg <- cfg; free_cfg$rules$budget <- 1e9
-  squad <- pick_squad(xp, prices |> mutate(price = 0), free_cfg, my_team) |> mutate(price = NA_real_)
+  squad <- pick_squad(xp, roster |> select(player_id) |> mutate(price = 0), free_cfg, my_team) |> mutate(price = NA_real_)
 }
 moves <- transfers(squad, my_team, xp)
 
@@ -65,11 +108,11 @@ fmt <- function(x) formatC(x, format = "f", digits = 1)
 squad_tbl <- squad |>
   transmute(Player = paste0(short_name(name), if_else(captain, " (C)", "")), Team = team, Pos = pos,
             Price = if_else(is.na(price), "–", fmt(price)), Next = opp_label,
-            `Expected PIR` = fmt(xp), Role = role)
+            `Expected points` = fmt(xp), Role = role)
 moves_html <- if (is.null(moves)) "" else paste0(
   "<h2>Transfers</h2><p><b>Sell:</b> ", paste(short_name(moves$sell$name), collapse = ", "),
   "<br><b>Buy:</b> ", paste(short_name(moves$buy$name), collapse = ", "), "</p>")
-note <- if (!has_prices) "<p class='warn'>No prices yet: this squad follows the position and club rules but ignores the budget. Fill in <code>data/prices.csv</code> to get a squad you can afford.</p>" else ""
+note <- if (token_problem) "<p class='warn'>The fantasy login token has expired: prices could not be read. Copy a new one into the FANTASY_TOKEN secret.</p>" else if (!has_prices) "<p class='warn'>No prices yet: this squad follows the position and club rules but ignores the budget. Fill in <code>data/prices.csv</code> to get a squad you can afford.</p>" else ""
 img <- function(f, alt) if (file.exists(file.path("docs/fig", f))) sprintf("<img src='fig/%s' alt='%s'>", f, alt) else ""
 
 writeLines(sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
@@ -94,5 +137,6 @@ code{font-family:"Roboto Mono",monospace;font-size:.9em}
   img("lineup.png", "Suggested line-up"), img("value.png", "Price against expected points"),
   img("form.png", "Recent form"), img("injuries.png", "Injury board")), "docs/index.html")
 
-message(sprintf("Done: round %d, captain %s (%.1f expected PIR)", target,
-                short_name(squad$name[squad$captain]), squad$xp[squad$captain]))
+message(sprintf("Done: round %d, captain %s (%.1f expected %s), squad cost %.1f", target,
+                short_name(squad$name[squad$captain]), squad$xp[squad$captain], getOption("fantasy.units", "PIR"),
+                sum(squad$price, na.rm = TRUE)))
