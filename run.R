@@ -91,6 +91,21 @@ write_csv(xp |> select(player_id, name, team, pos, gp, season_pir, last5_pir, fo
           "docs/expected_points.csv")
 write_csv(squad |> select(name, team, pos, price, opp_label, xp, role, captain), "docs/squad.csv")
 
+# data for the interactive squad builder (docs/app.html)
+app_players <- xp |>
+  inner_join(prices |> select(player_id, price), by = "player_id") |>
+  filter(!is.na(price), !is.na(pos)) |>
+  transmute(id = player_id, full = name, name = short_name(name), team, pos, price,
+            xp = round(xp, 2), lo = round(lo, 1), hi = round(hi, 1),
+            opp = opp_label, status, injury, p_play = round(p_play, 2),
+            season = round(season_pir, 1), last5 = round(last5_pir, 1))
+jsonlite::write_json(list(
+  round = target,
+  updated = format(Sys.time(), "%d %b %Y %H:%M UTC", tz = "UTC"),
+  units = getOption("fantasy.units", "PIR"),
+  rules = cfg$rules,
+  players = app_players), "docs/players.json", auto_unbox = TRUE, na = "null", digits = NA)
+
 # ---- figures ---------------------------------------------------------------
 save <- function(p, file, h) if (!is.null(p)) ggsave(file.path("docs/fig", file), p, width = 9, height = h, dpi = 150, bg = "white")
 save(plot_lineup(squad, cfg, target), "lineup.png", 6.5)
@@ -130,6 +145,7 @@ code{font-family:"Roboto Mono",monospace;font-size:.9em}
 %s %s
 <h2>Suggested squad</h2>%s
 %s %s %s %s
+<p><a href="app.html"><b>Build your own squad for any budget →</b></a></p>
 <p class="sub">Download: <a href="expected_points.csv">expected points for every player</a> · <a href="squad.csv">squad</a></p>
 </body></html>',
   target, target, format(Sys.time(), "%d %b %Y %H:%M UTC", tz = "UTC"), max(schedule$round[schedule$played]),

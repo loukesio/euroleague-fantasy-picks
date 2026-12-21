@@ -1,7 +1,7 @@
 fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchday,player_id
-3766,Sasha,Vezenkov,F,OLY,19.7,24.86,FALSE,1,0.313,19,P003469
+3766,Sasha,Vezenkov,F,OLY,19.7,24.86,FALSE,1,0.314,19,P003469
 3903,Elijah,Bryant,G,HTA,17.5,21.04,FALSE,1,0.07,19,P009846
-3843,Moses,Wright,C,MIL,17.3,20.43,FALSE,1,0.289,19,P012878
+3843,Moses,Wright,C,MIL,17.3,20.43,FALSE,1,0.29,19,P012878
 3795,TJ,Shorts,G,VBC,17,20.61,FALSE,1,0.138,19,P012608
 11549,Jonas,Valanciunas,C,ZAL,16.9,20.03,FALSE,1,0.102,19,P000898
 3834,Nadir,Hifi,G,PBB,16.6,20.42,FALSE,1,0.139,19,P012640
@@ -20,14 +20,14 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 7221,Azuolas,Tubelis,F,ZAL,13.8,17.51,FALSE,1,0.285,19,P008192
 7424,Aliou,Diarra,C,VIR,13.8,21.06,FALSE,1,0.361,19,P014108
 3775,Shavon,Shields,F,FBT,13.7,15.55,FALSE,1,0.094,19,P007831
-4247,Chris,Jones,G,CZV,13.7,15.92,FALSE,1,0.145,19,P010568
+4247,Chris,Jones,G,CZV,13.7,15.92,FALSE,1,0.146,19,P010568
 7201,Dwayne,Bacon,F,DUB,13.6,16.78,FALSE,1,0.118,19,P011286
 4252,Jean,Montero,G,OLY,13.5,22.23,TRUE,0,0.028,19,P010042
 8567,Talen,Horton-Tucker,G,FBT,13.3,14.79,FALSE,1,0.082,19,P014124
 3771,Wade,Baldwin,G,FBT,13.2,14,TRUE,0,0.02,19,P009863
 3926,Filip,Petrusev,F,DUB,12.8,13.21,FALSE,1,0.023,19,P011194
 3772,Facundo,Campazzo,G,RMB,12.7,13.42,FALSE,1,0.018,19,P005928
-3794,Kevin,Punter,G,BAR,12.6,14.81,FALSE,1,0.026,19,P009862
+3794,Kevin,Punter,G,BAR,12.6,14.81,FALSE,1,0.027,19,P009862
 3782,Nikola,Milutinov,C,OLY,12.5,10.38,FALSE,1,0.031,19,P003941
 3799,Zach,Leday,F,HTA,12.5,13.25,FALSE,1,0.036,19,P008987
 3812,Jaylen,Hoard,F,MTA,12.2,10.87,FALSE,1,0.007,19,P006835
@@ -36,7 +36,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3790,Dzanan,Musa,G,DUB,12,11.92,FALSE,1,0.009,19,P006540
 3807,Elie,Okobo,G,DUB,12,12.96,FALSE,1,0.015,19,P011212
 3993,Matthew,Strazel,G,EFS,12,14.24,FALSE,1,0.043,19,P008099
-3787,Nigel,Hayes-davis,F,PAO,11.9,12.06,TRUE,0,0.035,19,P008962
+3787,Nigel,Hayes-davis,F,PAO,11.9,12.06,TRUE,0,0.034,19,P008962
 7202,Justin,Robinson,G,BAR,11.9,13.11,FALSE,1,0.039,19,P014008
 4360,Evan,Fournier,G,OLY,11.8,14.63,FALSE,1,0.218,19,P013380
 7193,Vasilije,Micic,G,HTA,11.8,13.22,FALSE,0.5,0.017,19,P002580
@@ -59,7 +59,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3792,Jordan,Loyd,G,EFS,10.8,11.76,FALSE,1,0.016,19,P009754
 3838,Collin,Malcolm,F,EFS,10.7,14.36,TRUE,0,0.036,19,P012609
 4096,Mckinley,Wright,G,DUB,10.7,9.29,TRUE,0,0.008,19,P012606
-3804,Tadas,Sedekerskis,F,KBA,10.5,13.35,FALSE,1,0.015,19,P007230
+3804,Tadas,Sedekerskis,F,KBA,10.5,13.35,FALSE,1,0.016,19,P007230
 3810,Bonzie,Colson,F,MTA,10.5,10.86,FALSE,1,0.013,19,P009783
 8730,Kenneth,Faried,C,KBA,10.5,14.12,FALSE,1,0.009,19,P011284
 11511,Chris,Duarte,G,KBA,10.5,12.23,FALSE,1,0.014,19,P014735
@@ -76,20 +76,20 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11517,Tyty,Washington,G,ASV,10.1,12.14,FALSE,1,0.009,19,P015162
 3821,Donta,Hall,C,OLY,10,9.56,FALSE,1,0.015,19,P011196
 7226,Allan,Dokossi,C,PBB,10,12.24,FALSE,1,0.009,19,P014010
-4882,Daniel,Theis,C,MTA,9.9,9.18,FALSE,1,0.006,19,P004132
+4882,Daniel,Theis,C,MTA,9.9,9.18,FALSE,1,0.005,19,P004132
 4675,Antonio,Blakeney,G,HTA,9.8,10.91,FALSE,1,0.012,19,P013402
-7346,Zacharie,Perrin,C,KBA,9.7,22.55,TRUE,0,0.041,19,P011579
+7346,Zacharie,Perrin,C,KBA,9.7,22.55,TRUE,0,0.04,19,P011579
 3881,Leandro,Bolmaro,G,MIL,9.6,10.49,FALSE,1,0.017,19,P008985
 3911,Kevarrius,Hayes,C,PAR,9.6,12.93,FALSE,1,0.04,19,P010390
 7217,Tyson,Carter,G,CZV,9.6,12.13,FALSE,1,0.134,19,P011305
 7362,Umoja,Gibson,G,BAR,9.6,11.33,FALSE,1,0.003,19,P013855
 3841,Tomas,Satoransky,G,HTA,9.5,9.69,FALSE,1,0.005,19,P002939
-3934,Isaac,Bonga,F,PAO,9.5,7.99,FALSE,1,0.051,19,P006760
+3934,Isaac,Bonga,F,PAO,9.5,7.99,FALSE,1,0.052,19,P006760
 7338,Both,Gach,F,ASV,9.5,10.64,FALSE,1,0.013,19,P013900
 8714,Kobi,Simmons,G,KBA,9.5,9.18,FALSE,1,0.041,19,P014152
 8815,Cameron,Payne,G,EFS,9.5,11.17,FALSE,1,0.026,19,P014213
 13930,Christian,Koloko,C,CZV,9.5,10.5,FALSE,1,0.029,19,P015396
-3864,Timothé,Luwawu-Cabarrot,F,RMB,9.4,6.42,TRUE,0,0.029,19,P012080
+3864,Timothé,Luwawu-Cabarrot,F,RMB,9.4,6.42,TRUE,0,0.028,19,P012080
 3888,Sterling,Brown,G,ZAL,9.4,9.54,FALSE,1,0.014,19,P012720
 4884,Jimmy,Clark III,G,MTA,9.4,9.82,FALSE,1,0.007,19,P013699
 3925,Devon,Hall,G,MIL,9.3,11.15,FALSE,1,0.017,19,P011205
@@ -100,7 +100,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3946,Andreas,Obst,G,BAY,9.1,8.85,FALSE,1,0.02,19,P004508
 4340,Kyle,Allman,G,PAR,9.1,9.16,FALSE,1,0.024,19,P011924
 3981,Mouhamet,Diouf,C,VIR,9,8.88,FALSE,1,0.006,19,P013374
-7229,Mouhamed,Faye,C,PBB,9,10.98,FALSE,1,0.015,19,P012403
+7229,Mouhamed,Faye,C,PBB,9,10.98,FALSE,1,0.014,19,P012403
 3808,Codi,Miller-Mcintyre,G,OLY,8.9,8.1,FALSE,1,0.028,19,P009048
 3859,Vladimir,Lucic,F,BAY,8.9,9.67,FALSE,1,0.01,19,P001288
 3907,Jaron,Blossomgame,F,DUB,8.9,8.79,FALSE,1,0.018,19,P011231
@@ -111,14 +111,13 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11491,David,Dejulius,G,BJK,8.8,7.81,FALSE,1,0.005,19,P013250
 3846,Tyson,Ward,F,OLY,8.7,10.32,FALSE,1,0.065,19,P012610
 3897,Saras,Jasikevicius,HC,FBT,8.7,8.61,FALSE,1,0.098,19,NA
-3948,Mbaye,Ndiaye,F,OLY,8.7,10.57,FALSE,1,0.049,19,P012731
+3948,Mbaye,Ndiaye,F,OLY,8.7,10.57,FALSE,1,0.048,19,P012731
 4108,Dj,Stewart,G,KBA,8.7,9.29,FALSE,1,0.004,19,P012700
 7268,Rj,Cole,G,MIL,8.7,9.17,FALSE,1,0.004,19,P013929
 11503,Marjon,Beauchamp,F,BAY,8.7,6.79,TRUE,0,0.002,19,P014732
 11515,Tremont,Waters,G,ASV,8.7,8.78,FALSE,1,0.003,19,P015165
 11516,Jae,Crowder,F,ASV,8.7,10.12,TRUE,0,0.013,19,P015166
 7237,Nathan,Reuvers,F,VBC,8.6,8.71,TRUE,0,0.003,19,P012738
-8721,Jared,Butler,G,CZV,8.6,8.08,TRUE,0,0.029,19,P014163
 8846,Tonye,Jekiri,C,PAR,8.6,11.5,FALSE,1,0.024,19,P009733
 11507,Amir,Coffey,F,HTA,8.6,5.31,FALSE,1,0.003,19,P015153
 3872,Pedro,Martinez,HC,RMB,8.5,7.22,FALSE,1,0.033,19,NA
@@ -129,7 +128,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3980,Aleksander,Balcerowski,C,BAR,8.3,9.49,FALSE,1,0.032,19,P007553
 11512,Aj,Lawson,G,KBA,8.3,8.76,FALSE,1,0.006,19,P014734
 11546,Bobi,Klintman,C,VIR,8.3,7.32,FALSE,1,0.001,19,P014738
-13948,Dwight,Powell,C,FBT,8.3,8.26,FALSE,1,0.005,19,P015405
+13948,Dwight,Powell,C,FBT,8.3,8.26,FALSE,1,0.006,19,P015405
 3875,Marko,Guduric,G,MIL,8.2,7.59,TRUE,0,0.014,19,P004004
 3973,Joel,Parra,F,BAR,8.2,9.67,FALSE,1,0.077,19,P007464
 7209,Lamar,Stevens,F,PAR,8.2,11,FALSE,1,0.02,19,P014009
@@ -179,7 +178,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 7204,TJ,Leaf,F,MTA,7.2,3.58,FALSE,1,0.002,19,P014012
 13936,Robert,Franks,F,PAR,7.2,8.18,FALSE,1,0.009,19,P015400
 3801,Nicolo,Melli,F,FBT,7.1,7.8,TRUE,0,0.009,19,P002849
-3938,Ibon,Navarro,HC,CZV,7.1,6.39,FALSE,1,0.205,19,NA
+3938,Ibon,Navarro,HC,CZV,7.1,6.39,FALSE,1,0.206,19,NA
 13975,Ze'Rik,Onyema,C,MIL,7.1,0,FALSE,1,0,19,P015557
 3853,Jerian,Grant,G,PAO,7,6.53,FALSE,1,0.013,19,P011204
 4094,Kenan,Kamenjas,C,KBA,7,13.67,FALSE,1,0.127,19,P008325
@@ -220,7 +219,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 4124,Kevin,Kokila,C,VIR,6,3.89,FALSE,1,0.002,19,P011837
 7422,Ercan,Osmani,F,EFS,6,3.06,FALSE,1,0.009,19,P012710
 10947,Marcelinho,Huertas,G,DUB,6,8.17,FALSE,1,0.053,19,PJUJ
-3909,Aleksander,Sekulic,HC,BAR,5.9,1.94,FALSE,1,0.041,19,NA
+3909,Aleksander,Sekulic,HC,BAR,5.9,1.94,FALSE,1,0.042,19,NA
 3960,Tamir,Blatt,G,HTA,5.9,0,TRUE,0,0.001,19,P011193
 3992,Terry,Tarpey,G,PBB,5.9,5.74,FALSE,1,0.005,19,P012515
 4375,Arnas,Butkevicius,F,ZAL,5.9,5.71,TRUE,0,0.008,19,P002676
@@ -242,7 +241,6 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 7238,Rodions,Kurucs,F,KBA,5.6,6.28,FALSE,1,0.005,19,P005713
 11490,Garrison,Mathews,G,MIL,5.6,3.62,FALSE,1,0.002,19,P014783
 11520,Yves,Pons,F,ASV,5.6,4.29,TRUE,0,0.002,19,P006832
-11535,Max,Shulga,G,RMB,5.6,0.4,TRUE,0,0.001,19,P015102
 3828,Georgios,Papagiannis,C,EFS,5.5,3.67,FALSE,1,0.006,19,P005844
 3836,Konstantinos,Mitoglou,F,PAO,5.5,7.66,TRUE,0,0.042,19,P007866
 3915,Matteo,Spagnolo,G,KBA,5.5,4.75,FALSE,1,0.024,19,P008173
@@ -269,7 +267,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11506,Ignas,Sargiunas,G,FBT,4.8,4.19,FALSE,1,0.009,19,P006896
 3886,Daniel,Hackett,G,VIR,4.7,4.73,FALSE,1,0.031,19,P001844
 3922,Juhann,Begarin,F,ASV,4.7,0,TRUE,0,0.001,19,P008161
-3995,Maxime,Lefevre,HC,PBB,4.7,2.78,FALSE,1,0.042,19,NA
+3995,Maxime,Lefevre,HC,PBB,4.7,2.78,FALSE,1,0.041,19,NA
 7234,Yankuba,Sima,C,VBC,4.7,0,FALSE,1,0.004,19,NA
 11525,Antonis,Karagiannidis,C,OLY,4.7,0,FALSE,1,0.002,19,P015126
 3936,Nikos,Rogkavopoulos,F,PAO,4.6,7.31,FALSE,1,0.128,19,P011085
@@ -280,8 +278,8 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3978,Eli,Ndiaye,F,RMB,4.5,0.4,FALSE,1,0.003,19,P009213
 7390,Tobias,Jensen,G,BAY,4.5,1.85,FALSE,1,0.002,19,P010726
 11541,Alvaro,Cardenas,G,VBC,4.5,4.8,FALSE,1,0.048,19,P014741
-3971,Vanja,Marinkovic,G,PAR,4.4,5.39,FALSE,1,0.082,19,P004761
-11540,Mario,Saint-supery,G,VBC,4.4,3.47,FALSE,1,0.074,19,P011706
+3971,Vanja,Marinkovic,G,PAR,4.4,5.39,FALSE,1,0.081,19,P004761
+11540,Mario,Saint-supery,G,VBC,4.4,3.47,FALSE,1,0.075,19,P011706
 3835,Usman,Garuba,C,RMB,4.3,0,TRUE,0,0.002,19,P007630
 3933,Leopold,Cavaliere,F,PBB,4.3,4.25,FALSE,1,0.052,19,P013373
 3984,Sertac,Sanli,C,FBT,4.3,2.18,FALSE,1,0.124,19,P002968
@@ -305,7 +303,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3997,Stefano,Tonut,G,MIL,4,0.6,FALSE,1,0.008,19,P006509
 3998,Dovydas,Giedraitis,G,ZAL,4,-0.6,TRUE,0,0.008,19,P007513
 4000,Melih,Mahmutoglu,G,FBT,4,4.4,FALSE,1,0.023,19,P002969
-4005,Edwin,Jackson,F,ASV,4,5.33,FALSE,1,0.068,19,P000229
+4005,Edwin,Jackson,F,ASV,4,5.33,FALSE,1,0.067,19,P000229
 4007,Erkan,Yilmaz,F,EFS,4,1.29,FALSE,1,0.017,19,P006372
 4008,Metecan,Birsen,F,BJK,4,3.36,TRUE,0,0.007,19,P003091
 4013,Diego,Flaccadori,G,MIL,4,-1,FALSE,1,0.01,19,P005670
@@ -345,7 +343,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 8770,Ruzgar,Fenemen,G,EFS,4,0,FALSE,1,0.003,19,P013422
 8830,Francesco,Ferrari,F,VIR,4,0.18,FALSE,1,0.012,19,P014219
 9006,Caspar,Vossenberg,G,BAY,4,0,FALSE,1,0.002,19,P013541
-9061,Matteo,Baiocchi,G,VIR,4,0,FALSE,1,0.006,19,P013028
+9061,Matteo,Baiocchi,G,VIR,4,0,FALSE,1,0.005,19,P013028
 9062,Kilian,Fischer,F,BAY,4,0,FALSE,1,0.026,19,P013579
 9063,Amit,Ebo,G,MTA,4,0,FALSE,1,0.001,19,P006020
 11495,Nikola,Djurisic,G,CZV,4,3.08,TRUE,0,0.015,19,P010262

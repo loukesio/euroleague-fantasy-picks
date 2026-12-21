@@ -5,6 +5,11 @@ and the injury list. It then estimates every player's fantasy points (PIR) for t
 picks the squad with the most expected points that still follows the game's rules. The report,
 with ggbasket-styled charts, is published on GitHub Pages from `docs/`.
 
+**Squad builder** (`docs/app.html`): type your budget and get the best squad. You can also
+lock players in, drop players, or keep your current squad with at most N changes. It solves the
+same integer programme in the browser (`docs/pick.js`, javascript-lp-solver) on the latest
+`docs/players.json`, which each run rewrites.
+
 | When (UTC) | Why |
 |---|---|
 | Saturday 08:00 | the round is over: pull the results |
