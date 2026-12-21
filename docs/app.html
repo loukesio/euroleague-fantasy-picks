@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EL Fantasy">
+<meta name="theme-color" content="#ffffff">
 <title>EuroLeague Fantasy: build your squad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;700&family=Fira+Sans+Condensed:wght@400;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -42,6 +46,16 @@
   .stats { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 18px 0 2px; }
   .stat .v { font: 600 26px "Roboto Mono", monospace; }
   .stat .l { font-size: 13px; color: var(--ink2); }
+  .captain { margin: 18px 0 4px; padding: 14px 18px; border: 1px solid var(--grid); border-radius: 10px; }
+  .captain h3 { font-family: "Fira Sans", sans-serif; font-size: 18px; margin: 0 0 4px; }
+  .captain .why { color: var(--ink2); font-size: 15px; margin: 0 0 10px; line-height: 1.45; }
+  .capt-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .capt { flex: 1 1 200px; border: 1px solid var(--grid); border-radius: 8px; padding: 9px 12px; font-size: 14px; line-height: 1.45; }
+  .capt.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .capt .tag { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink3); }
+  .capt .nm { font-family: "Fira Sans", sans-serif; font-weight: 600; font-size: 16px; }
+  .capt .mono { font-family: "Roboto Mono", monospace; font-size: 12.5px; }
+  .capt button { margin-top: 6px; font: 600 12.5px "Fira Sans Condensed", sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 5px; padding: 3px 8px; cursor: pointer; }
   .warn { background: #fff4e0; border-left: 3px solid var(--C); padding: 8px 12px; margin: 12px 0; }
 
   /* chart */
@@ -105,6 +119,7 @@
 
   <div id="warn"></div>
   <div class="stats" id="stats"></div>
+  <div class="captain" id="captain"></div>
   <svg id="chart" role="img" aria-label="Suggested squad"></svg>
 
   <h2>All players</h2>
@@ -141,6 +156,7 @@ const state = {
   mine: new Set(store.get("mine", [])),
   useMine: store.get("useMine", false),
   transfers: store.get("transfers", 2),
+  captain: null,           // your own captain choice (player id), else the suggestion
   sort: { key: "xp", dir: -1 }
 };
 let result = null;
@@ -191,9 +207,10 @@ function solve() {
   const current = state.useMine ? state.mine : new Set();
   if (state.useMine && state.mine.size === 0) warn.push("Mark your current players with <b>Mine</b> in the table below to keep them.");
   result = pickSquad(players, D.rules, { budget: state.budget, locked: state.locked, excluded: state.excluded, current, transfers: state.transfers }, solver);
+  if (result) applyCaptain();
   if (!result) warn.push(`No squad fits: the budget of ${fmt1(state.budget)} is too small for the locked players and rules. Raise the budget or unlock someone.`);
   document.getElementById("warn").innerHTML = warn.map(w => `<p class="warn">${w}</p>`).join("");
-  renderHeader(); renderChips(); renderStats(); renderChart(); renderTable();
+  renderHeader(); renderChips(); renderStats(); renderCaptain(); renderChart(); renderTable();
 }
 
 function renderHeader() {
@@ -212,6 +229,50 @@ function renderChips() {
   el.innerHTML = [...state.locked].map(id => chip(id, "Locked:")).join("") + [...state.excluded].map(id => chip(id, "Dropped:")).join("");
   el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     (b.dataset.kind === "Locked:" ? state.locked : state.excluded).delete(b.dataset.id); solve();
+  }));
+}
+
+// Captain: the suggestion is the starter with the most expected points;
+// the safest has the best bad game (low end of his range), the boldest the best good game.
+function captainOptions() {
+  const st = result.squad.filter(p => p.role === "Starter");
+  const by = k => [...st].sort((a, b) => (b[k] ?? b.xp) - (a[k] ?? a.xp))[0];
+  return { best: by("xp"), safe: by("lo"), bold: by("hi") };
+}
+function applyCaptain() {
+  const ids = new Set(result.squad.filter(p => p.role === "Starter").map(p => p.id));
+  if (state.captain && !ids.has(state.captain)) state.captain = null;   // he left the starting five
+  const cid = state.captain || captainOptions().best.id;
+  result.squad.forEach(p => p.captain = p.id === cid);
+  result.xpStarters = result.squad.filter(p => p.role !== "Bench")
+    .reduce((s, p) => s + p.xp * (p.captain ? D.rules.captain_multiplier : 1), 0);
+}
+function renderCaptain() {
+  const el = document.getElementById("captain");
+  if (!result) { el.innerHTML = ""; return; }
+  const o = captainOptions(), cpt = result.squad.find(p => p.captain), m = D.rules.captain_multiplier;
+  const second = result.squad.filter(p => p.role === "Starter" && p.id !== o.best.id).sort((a, b) => b.xp - a.xp)[0];
+  const gap = second ? o.best.xp - second.xp : 0;
+  const why = gap >= 2
+    ? `${o.best.name} is the clear pick: ${fmt1(gap)} expected ${units()} more than the next starter, ${second.name}.`
+    : `A close call: ${o.best.name} leads ${second ? second.name : ""} by only ${fmt1(gap)} expected ${units()}. Pick on matchup or gut feeling.`;
+  const card = (p, tag) => `<div class="capt ${p.id === cpt.id ? "on" : ""}">
+      <div class="tag">${tag}</div>
+      <div class="nm"><span class="dot" style="background:${COL[p.pos]}"></span>${p.name}</div>
+      <div>${p.team} ${p.opp || ""}</div>
+      <div><span class="mono">${fmt1(p.xp)}</span> expected → <span class="mono">${fmt1(p.xp * m)}</span> as captain</div>
+      <div>range <span class="mono">${fmt1(p.lo)}</span>–<span class="mono">${fmt1(p.hi)}</span></div>
+      ${p.id === cpt.id ? "<div><b>✓ your captain</b></div>" : `<button data-c="${p.id}">Make captain</button>`}
+    </div>`;
+  const cards = [[o.best, "Suggested: most expected points"]];
+  if (o.safe.id !== o.best.id) cards.push([o.safe, "Safest: best bad game"]);
+  if (o.bold.id !== o.best.id && o.bold.id !== o.safe.id) cards.push([o.bold, "Boldest: best good game"]);
+  if (state.captain && !cards.some(([p]) => p.id === cpt.id)) cards.push([cpt, "Your choice"]);
+  el.innerHTML = `<h3>Captain: ${cpt.name} (×${m})</h3><p class="why">${why}</p>
+    <div class="capt-list">${cards.map(([p, t]) => card(p, t)).join("")}</div>`;
+  el.querySelectorAll("button[data-c]").forEach(b => b.addEventListener("click", () => {
+    state.captain = b.dataset.c === o.best.id ? null : b.dataset.c;
+    applyCaptain(); renderHeader(); renderStats(); renderCaptain(); renderChart();
   }));
 }
 

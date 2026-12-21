@@ -128,6 +128,12 @@ moves_html <- if (is.null(moves)) "" else paste0(
   "<h2>Transfers</h2><p><b>Sell:</b> ", paste(short_name(moves$sell$name), collapse = ", "),
   "<br><b>Buy:</b> ", paste(short_name(moves$buy$name), collapse = ", "), "</p>")
 note <- if (token_problem) "<p class='warn'>The fantasy login token has expired: prices could not be read. Copy a new one into the FANTASY_TOKEN secret.</p>" else if (!has_prices) "<p class='warn'>No prices yet: this squad follows the position and club rules but ignores the budget. Fill in <code>data/prices.csv</code> to get a squad you can afford.</p>" else ""
+st <- squad |> filter(role == "Starter") |> arrange(desc(xp))
+captain_html <- sprintf(
+  "<h2>Captain: %s</h2><p>%.1f expected %s (×%d = %.1f) %s. Safest alternative: <b>%s</b> (worst likely game %.1f). Highest ceiling: <b>%s</b> (best likely game %.1f).</p>",
+  short_name(st$name[1]), st$xp[1], getOption("fantasy.units", "PIR"), cfg$rules$captain_multiplier,
+  st$xp[1] * cfg$rules$captain_multiplier, st$opp_label[1],
+  short_name(st$name[which.max(st$lo)]), max(st$lo), short_name(st$name[which.max(st$hi)]), max(st$hi))
 img <- function(f, alt) if (file.exists(file.path("docs/fig", f))) sprintf("<img src='fig/%s' alt='%s'>", f, alt) else ""
 
 writeLines(sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
@@ -143,13 +149,14 @@ code{font-family:"Roboto Mono",monospace;font-size:.9em}
 <h1>Round %d picks</h1>
 <p class="sub">Updated %s · data through round %d · %d players on the injury list</p>
 %s %s
+%s
 <h2>Suggested squad</h2>%s
 %s %s %s %s
 <p><a href="app.html"><b>Build your own squad for any budget →</b></a></p>
 <p class="sub">Download: <a href="expected_points.csv">expected points for every player</a> · <a href="squad.csv">squad</a></p>
 </body></html>',
   target, target, format(Sys.time(), "%d %b %Y %H:%M UTC", tz = "UTC"), max(schedule$round[schedule$played]),
-  nrow(injuries), note, moves_html, html_table(squad_tbl),
+  nrow(injuries), note, moves_html, captain_html, html_table(squad_tbl),
   img("lineup.png", "Suggested line-up"), img("value.png", "Price against expected points"),
   img("form.png", "Recent form"), img("injuries.png", "Injury board")), "docs/index.html")
 
