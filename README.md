@@ -55,6 +55,29 @@ your players gain value, but we deliberately rebuild around 100 each week.
 Expected points = chance to play × form × matchup, summed over his games in the round.
 The squad comes from an integer programme (`R/optimise.R`, lpSolve).
 
+## Styles and formations
+
+The squad builder (`docs/app.html`) and the weekly run pick the squad, the starting five and the captain together, for every allowed formation (1-2-2, 1-3-1, 2-1-2, 2-2-1, 3-1-1), and keep the best one. You can also fix a formation. Bench players count 20% (`bench_weight`), because they only score when a starter misses.
+
+- **Safe**: favours a good floor (the low end of a player's 80% range).
+- **Balanced**: the most expected points.
+- **Bold**: favours high ceilings and players few other teams own (popularity from the game), to climb the ranking.
+
+## Storylines, tested on 25 seasons
+
+`analysis/storylines.R` checks popular fantasy storylines on 100,000+ EuroLeague games (2004–2025, built by `analysis/build_history.R` from the raw box scores). It compares each game's PIR with the player's own expected level and corrects for the opponent and home court.
+
+| Storyline | Effect (PIR) | Used |
+|---|---|---|
+| Revenge game (vs a club from his last 3 seasons) | +0.4 | shown only |
+| First game back after missing 2+ games | −2.4 | yes |
+| Second and third game back | −1.2 | yes |
+| Minutes up 25%+ over the last 3 games | −0.6 | yes |
+| Minutes down 25%+ over the last 3 games | −1.1 | yes |
+| First 5 games under a new coach | 0.0 | shown only |
+
+A storyline changes the predictions only if the effect is clear and at least 0.5 PIR. Rumours and "sentiment" are not used: they can't be tested and they spread gossip about real people. The results are in `data/storyline_effects.csv` and `data/former_clubs.csv`; rerun the analysis once a season.
+
 ## Data
 
 - Box scores, schedule and rosters: the EuroLeague's public live API (`api-live.euroleague.net`, `live.euroleague.net/api`).

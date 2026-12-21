@@ -38,6 +38,17 @@
   .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
   input[type=number].small { width: 60px; font: 500 15px "Roboto Mono", monospace; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; }
   .toggle { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .seg { display: inline-flex; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg button { font: 600 14.5px "Fira Sans Condensed", sans-serif; border: 0; border-right: 1px solid #ddd; background: #fff;
+                padding: 8px 13px; cursor: pointer; color: var(--ink2); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .sel { font: 600 15px "Fira Sans Condensed", sans-serif; padding: 7px 8px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+  .modeNote { font-size: 14px; color: var(--ink2); margin: 10px 0 0; }
+  .busy { opacity: .45; transition: opacity .15s; }
+  .tagchip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #eef4f7; color: #1d5a6b; white-space: nowrap; margin: 1px 0; }
+  .tagchip.info { background: #f2f2f2; color: #6a6a6a; }
+  .evidence { margin-top: 22px; } .evidence td, .evidence th { font-size: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; min-height: 4px; }
   .chip { font-size: 13px; padding: 3px 8px 3px 10px; border-radius: 999px; background: #fff; border: 1px solid #ccc; }
   .chip button { border: 0; background: none; cursor: pointer; color: var(--ink3); font-size: 14px; padding: 0 0 0 4px; }
@@ -140,9 +151,22 @@
       </div>
     </div>
     <div class="control">
+      <label>Style</label>
+      <div class="seg" id="modeSeg" role="radiogroup">
+        <button type="button" data-mode="safe" title="Players whose bad games are still decent">Safe</button>
+        <button type="button" data-mode="balanced" title="The most expected points">Balanced</button>
+        <button type="button" data-mode="bold" title="High ceilings and players few others own: to climb the ranking">Bold</button>
+      </div>
+    </div>
+    <div class="control">
+      <label for="formation">Formation (G-F-C)</label>
+      <select id="formation" class="sel"></select>
+    </div>
+    <div class="control">
       <button class="btn" id="reset" type="button">Clear locks and drops</button>
     </div>
   </div>
+  <p class="modeNote" id="modeNote"></p>
   <div class="chips" id="chips"></div>
 
   <div id="warn"></div>
@@ -165,6 +189,7 @@
   <div id="view-chart" hidden>
     <p class="sub" id="chartNote"></p>
     <svg id="chart" role="img" aria-label="Suggested squad"></svg>
+    <div class="evidence" id="evidence"></div>
   </div>
   <div class="captain" id="captain"></div>
 
@@ -204,17 +229,23 @@ const state = {
   useMine: store.get("useMine", false),
   transfers: store.get("transfers", 2),
   captain: null,           // your own captain choice (player id), else the suggestion
+  mode: store.get("mode", "balanced"),
+  formation: store.get("formation", "auto"),
   sort: { key: "xp", dir: -1 }
 };
 let result = null;
 const fmt1 = x => x == null ? "–" : (+x).toFixed(1);
 const units = () => D.units;
+const TAG_TEXT = { revenge: "Revenge game", back1: "First game back", back23: "Just back", trend_up: "Minutes rising", trend_down: "Minutes falling" };
+const tagsOf = p => Array.isArray(p.tags) ? p.tags : [];
+const tagChips = (p, small) => tagsOf(p).map(t =>
+  `<span class="tagchip ${t.applied ? "" : "info"}" title="${t.label}: ${t.effect > 0 ? "+" : ""}${t.effect} PIR per game in 25 seasons${t.applied ? "" : " (too small to change the prediction)"}">${TAG_TEXT[t.tag] || t.tag}${small ? "" : ` <b>${t.effect > 0 ? "+" : ""}${t.effect}</b>`}</span>`).join(" ");
 // "DIARRA, ALIOU" -> "Aliou Diarra"
 const niceName = s => { if (!s || !s.includes(",")) return s || ""; const [l, f] = s.split(","); const tc = w => w.toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase()).replace(/\b(Ii|Iii|Iv)\b/g, m => m.toUpperCase()); return tc(f.trim()) + " " + tc(l.trim()); };
 
 function save() {
   store.set("budget", state.budget); store.set("locked", [...state.locked]); store.set("excluded", [...state.excluded]);
-  store.set("mine", [...state.mine]); store.set("useMine", state.useMine); store.set("transfers", state.transfers);
+  store.set("mine", [...state.mine]); store.set("useMine", state.useMine); store.set("transfers", state.transfers); store.set("mode", state.mode); store.set("formation", state.formation);
 }
 
 async function init() {
@@ -234,6 +265,7 @@ async function init() {
     `${D.rules.positions.C} centers, ${D.rules.positions.HC || 0} head coach, at most ${D.rules.max_per_team} per club. <a href="index.html">Back to the weekly report</a>`;
   bind();
   solve();
+  loadEvidence();
 }
 
 function bind() {
@@ -244,20 +276,62 @@ function bind() {
   }));
   document.getElementById("useMine").addEventListener("change", e => { state.useMine = e.target.checked; solve(); });
   document.getElementById("transfers").addEventListener("change", e => { state.transfers = Math.max(0, +e.target.value || 0); solve(); });
+  const fsel = document.getElementById("formation");
+  fsel.innerHTML = `<option value="auto">Best formation</option>` +
+    D.rules.formations.map(f => `<option value="${f.join("-")}">${f.join("-")}</option>`).join("");
+  fsel.value = state.formation;
+  fsel.addEventListener("change", () => { state.formation = fsel.value; state.captain = null; solve(); });
+  document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode; state.captain = null; solve(); }));
   document.getElementById("reset").addEventListener("click", () => { state.locked.clear(); state.excluded.clear(); solve(); });
   ["search", "posFilter", "onlyFit"].forEach(id => document.getElementById(id).addEventListener("input", renderTable));
 }
 
+const MODE_NOTE = {
+  safe: "<b>Safe:</b> favours players whose bad games are still decent (the low end of their range).",
+  balanced: "<b>Balanced:</b> the most expected points.",
+  bold: "<b>Bold:</b> favours high ceilings and players few others own, so a big night lifts you above the field. Expect more ups and downs."
+};
+let solveTimer = null;
 function solve() {
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
+  document.getElementById("modeNote").innerHTML = MODE_NOTE[state.mode] + " <span id='busyNote'></span>";
+  document.getElementById("busyNote").textContent = "Calculating…";
+  ["view-court", "view-chart", "stats"].forEach(id => document.getElementById(id).classList.add("busy"));
+  clearTimeout(solveTimer);
+  solveTimer = setTimeout(solveNow, 30);   // let the page show "Calculating…" first
+}
+function solveNow() {
   save();
   const warn = [];
   const current = state.useMine ? state.mine : new Set();
   if (state.useMine && state.mine.size === 0) warn.push("Mark your current players with <b>Mine</b> in the table below to keep them.");
-  result = pickSquad(players, D.rules, { budget: state.budget, locked: state.locked, excluded: state.excluded, current, transfers: state.transfers }, solver);
+  result = pickSquad(players, D.rules, { budget: state.budget, locked: state.locked, excluded: state.excluded, current,
+                                         transfers: state.transfers, mode: state.mode, formation: state.formation }, solver);
+  if (result) result.autoCaptain = result.squad.find(p => p.captain)?.id;
+  document.getElementById("busyNote").textContent = "";
+  ["view-court", "view-chart", "stats"].forEach(id => document.getElementById(id).classList.remove("busy"));
   if (result) applyCaptain();
   if (!result) warn.push(`No squad fits: the budget of ${fmt1(state.budget)} is too small for the locked players and rules. Raise the budget or unlock someone.`);
   document.getElementById("warn").innerHTML = warn.map(w => `<p class="warn">${w}</p>`).join("");
   renderHeader(); renderChips(); renderStats(); renderCaptain(); renderCourt(); renderChart(); renderTable();
+}
+
+async function loadEvidence() {
+  try {
+    const txt = await (await fetch("storyline_effects.csv", { cache: "no-cache" })).text();
+    const [head, ...rows] = txt.trim().split("\n").map(l => l.split(","));
+    const ix = k => head.indexOf(k);
+    const body = rows.map(r => `<tr><td>${r[ix("label")].replace(/"/g, "")}</td>
+      <td class="num">${(+r[ix("effect")] > 0 ? "+" : "") + (+r[ix("effect")]).toFixed(1)}</td>
+      <td class="num">${(+r[ix("lo")]).toFixed(1)} to ${(+r[ix("hi")]).toFixed(1)}</td>
+      <td class="num">${(+r[ix("n")]).toLocaleString()}</td>
+      <td>${r[ix("apply")] === "TRUE" ? "used in predictions" : "shown only"}</td></tr>`).join("");
+    document.getElementById("evidence").innerHTML = `<h2>Do the storylines hold up?</h2>
+      <p class="sub">PIR compared with the player's own expected level, in 100,000+ EuroLeague games (2004–2025), corrected for the opponent and home court.
+      A storyline changes predictions only if the effect is clear and at least 0.5 PIR.</p>
+      <table><tr><th>Storyline</th><th class="num">Effect (PIR)</th><th class="num">95% range</th><th class="num">Games</th><th>Use</th></tr>${body}</table>`;
+  } catch (e) { /* evidence is optional */ }
 }
 
 function renderHeader() {
@@ -286,15 +360,15 @@ function renderChips() {
 function captainOptions() {
   const st = result.squad.filter(p => p.role === "Starter");
   const by = k => [...st].sort((a, b) => (b[k] ?? b.xp) - (a[k] ?? a.xp))[0];
-  return { best: by("xp"), safe: by("lo"), bold: by("hi") };
+  const auto = st.find(p => p.id === result.autoCaptain) || by("xp");
+  return { best: auto, safe: by("lo"), bold: by("hi") };
 }
 function applyCaptain() {
   const ids = new Set(result.squad.filter(p => p.role === "Starter").map(p => p.id));
   if (state.captain && !ids.has(state.captain)) state.captain = null;   // he left the starting five
   const cid = state.captain || captainOptions().best.id;
   result.squad.forEach(p => p.captain = p.id === cid);
-  result.xpStarters = result.squad.filter(p => p.role !== "Bench")
-    .reduce((s, p) => s + p.xp * (p.captain ? D.rules.captain_multiplier : 1), 0);
+  Object.assign(result, summarise(result.squad, D.rules), { autoCaptain: result.autoCaptain });
 }
 function renderCaptain() {
   const el = document.getElementById("captain");
@@ -302,8 +376,13 @@ function renderCaptain() {
   const o = captainOptions(), cpt = result.squad.find(p => p.captain), m = D.rules.captain_multiplier;
   const second = result.squad.filter(p => p.role === "Starter" && p.id !== o.best.id).sort((a, b) => b.xp - a.xp)[0];
   const gap = second ? o.best.xp - second.xp : 0;
+  const own = p => p.popularity != null ? `, picked by ${Math.round(p.popularity * 100)}% of teams` : "";
   const why = cpt.id !== o.best.id
-    ? `You chose ${cpt.name}. The model's pick, ${o.best.name}, is worth about ${fmt1(o.best.xp - cpt.xp)} more expected ${units()} as captain.`
+    ? `You chose ${cpt.name}. The suggested captain is ${o.best.name}.`
+    : state.mode === "bold"
+    ? `${o.best.name} has the best mix of ceiling and low ownership among your starters: up to ${fmt1(o.best.hi)} on a good night${own(o.best)}.`
+    : state.mode === "safe"
+    ? `${o.best.name} has the most dependable floor among your starters: about ${fmt1(o.best.lo)} even on a bad night.`
     : gap >= 2
     ? `${o.best.name} is the clear pick: ${fmt1(gap)} expected ${units()} more than the next starter, ${second.name}.`
     : `A close call: ${o.best.name} leads ${second ? second.name : ""} by only ${fmt1(gap)} expected ${units()}. Pick on matchup or gut feeling.`;
@@ -315,7 +394,7 @@ function renderCaptain() {
       <div>range <span class="mono">${fmt1(p.lo)}</span>–<span class="mono">${fmt1(p.hi)}</span></div>
       ${p.id === cpt.id ? "<div><b>✓ your captain</b></div>" : `<button data-c="${p.id}">Make captain</button>`}
     </div>`;
-  const cards = [[o.best, "Suggested: most expected points"]];
+  const cards = [[o.best, state.mode === "bold" ? "Suggested: best bold pick" : state.mode === "safe" ? "Suggested: best safe pick" : "Suggested: most expected points"]];
   if (o.safe.id !== o.best.id) cards.push([o.safe, "Safest: best bad game"]);
   if (o.bold.id !== o.best.id && o.bold.id !== o.safe.id) cards.push([o.bold, "Boldest: best good game"]);
   if (state.captain && !cards.some(([p]) => p.id === cpt.id)) cards.push([cpt, "Your choice"]);
@@ -333,7 +412,10 @@ function renderStats() {
   const left = state.budget - result.cost;
   const stats = [
     [fmt1(result.xpStarters), `expected ${units()} that count (starters, coach, captain ×2)`],
-    [fmt1(result.xp), `expected ${units()}, all 11`],
+    state.mode === "bold" ? [fmt1(result.ceiling), `ceiling: if the five + coach have a good night`]
+      : state.mode === "safe" ? [fmt1(result.floor), `floor: if the five + coach have a bad night`]
+      : [fmt1(result.xp), `expected ${units()}, all 11`],
+    ...(state.mode === "bold" ? [[Math.round(result.ownership * 100) + "%", "average ownership of your starters"]] : []),
     [fmt1(result.cost), `credits spent · ${fmt1(left)} left`],
     [result.formation, "starting formation (G-F-C)"]
   ];
@@ -383,6 +465,7 @@ function renderCourt() {
         ${p.captain ? `<g transform="translate(62,-86)"><circle r="30" fill="#1f1f1f" stroke="#fff" stroke-width="5"/><text y="12" text-anchor="middle" font-family="Fira Sans" font-weight="700" font-size="34" fill="#fff">C</text></g>` : ""}
         ${state.locked.has(p.id) ? `<text x="-74" y="-66" font-size="40">🔒</text>` : ""}
         ${p.status ? `<g transform="translate(-62,-86)"><circle r="26" fill="#fff4e0" stroke="#b8860b" stroke-width="4"/><text y="11" text-anchor="middle" font-family="Fira Sans" font-weight="700" font-size="32" fill="#8a5a00">!</text></g>` : ""}
+        ${tagsOf(p).length ? `<text y="232" text-anchor="middle" font-family="Fira Sans Condensed, sans-serif" font-weight="600" font-size="34" fill="#1d5a6b" paint-order="stroke" stroke="#F4F4F4" stroke-width="8">${tagsOf(p).map(t => TAG_TEXT[t.tag]).join(" · ")}</text>` : ""}
         <text y="138" text-anchor="middle" font-family="Fira Sans, sans-serif" font-weight="600" font-size="50" fill="#1f1f1f" paint-order="stroke" stroke="#F4F4F4" stroke-width="10">${p.name}</text>
         <text y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="38" fill="#4a4a4a" paint-order="stroke" stroke="#F4F4F4" stroke-width="8">${fmt1(p.xp * (p.captain ? D.rules.captain_multiplier : 1))} pts · ${fmt1(p.price)} cr</text>
       </g>`;
@@ -391,7 +474,7 @@ function renderCourt() {
   svg.setAttribute("viewBox", "0 0 1500 1260");
   svg.innerHTML = s;
   const card = p => `<button class="bcard" data-pid="${p.id}"><svg viewBox="-60 -70 120 140">${shirtSvg(p)}</svg>
-      <span><span class="nm">${p.name}${state.locked.has(p.id) ? " 🔒" : ""}${p.status ? " ⚠" : ""}</span><br>
+      <span><span class="nm">${p.name}${state.locked.has(p.id) ? " 🔒" : ""}${p.status ? " ⚠" : ""}</span> ${tagChips(p, true)}<br>
       <span class="sm">${fmt1(p.xp)} pts · ${fmt1(p.price)} cr</span><br><span class="sm">${p.team} ${p.opp || "no game"}</span></span></button>`;
   document.getElementById("formationNote").innerHTML = `<b>Formation ${result.formation}</b> (guards-forwards-centers). The captain's points are shown ×${D.rules.captain_multiplier}.`;
   document.getElementById("bench").innerHTML = result.squad.filter(p => p.role === "Bench").map(card).join("");
@@ -412,6 +495,7 @@ function showPop(id, anchor) {
     PIR per game: season <span class="mono">${fmt1(p.season)}</span>, last 5 <span class="mono">${fmt1(p.last5)}</span><br>` : ""}
     Price <span class="mono">${fmt1(p.price)}</span> cr · ${q.role || ""}${q.captain ? ", captain" : ""}
     ${p.status ? `<br><b>${p.status === "OUT" ? "Out" : "Doubtful"}</b>${p.injury ? ": " + p.injury : ""}` : ""}
+    ${tagsOf(p).length ? `<div style="margin-top:6px">${tagChips(p)}</div><div class="legend">Effects in PIR per game, measured on 25 EuroLeague seasons${p.adj ? `; included in his ${fmt1(p.xp)} expected` : ""}.</div>` : ""}
     <div class="acts">
       ${q.role === "Starter" && !q.captain ? `<button class="dark" data-do="cap">Make captain</button>` : ""}
       <button data-do="lock">${state.locked.has(id) ? "Unlock" : "Lock in"}</button>
@@ -483,7 +567,7 @@ function renderTable() {
   const pf = document.getElementById("posFilter").value, fit = document.getElementById("onlyFit").checked;
   const picked = new Set(result ? result.squad.map(p => p.id) : []);
   const cols = [["", null], ["Player", "name"], ["Club", "team"], ["Pos", "pos"], ["Next", "opp"], ["Price", "price", 1],
-                ["Expected", "xp", 1], ["Per credit", "value", 1], ["PIR last 5", "last5", 1], ["Status", "status"]];
+                ["Expected", "xp", 1], ["Per credit", "value", 1], ["PIR last 5", "last5", 1], ["Notes", "status"]];
   let rows = players.map(p => ({ ...p, value: p.price ? p.xp / p.price : 0 }))
     .filter(p => (!pf || p.pos === pf) && (!fit || !p.status) &&
                  (!q || p.name.toLowerCase().includes(q) || (p.full || "").toLowerCase().includes(q) || p.team.toLowerCase().includes(q)));
@@ -499,7 +583,7 @@ function renderTable() {
       `<td><span class="dot" style="background:${COL[p.pos]}"></span>${p.name}${picked.has(p.id) ? " ✓" : ""}</td>` +
       `<td>${p.team}</td><td>${p.pos}</td><td>${p.opp || "–"}</td>` +
       `<td class="num">${fmt1(p.price)}</td><td class="num">${fmt1(p.xp)}</td><td class="num">${p.value.toFixed(2)}</td>` +
-      `<td class="num">${fmt1(p.last5)}</td><td>${st}</td></tr>`;
+      `<td class="num">${fmt1(p.last5)}</td><td>${st} ${tagChips(p, true)}</td></tr>`;
   }).join("");
   const t = document.getElementById("table");
   t.innerHTML = head + body;

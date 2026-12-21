@@ -22,6 +22,7 @@ rules:
     - [2, 2, 1]
     - [3, 1, 1]
   captain_multiplier: 2 # the captain's points count double
+  bench_weight: 0.2     # a bench player only scores when a starter misses: counts 20%
   max_transfers: 2      # used only when data/my_team.csv lists your squad
 
 # Fantasy points: the game scores players on PIR (performance index

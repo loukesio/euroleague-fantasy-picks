@@ -49,10 +49,16 @@ my_team <- if (file.exists("data/my_team.csv")) read_csv("data/my_team.csv", sho
 # ---- model and picks -----------------------------------------------------
 xp <- expected_points(box, schedule, roster, injuries, cfg)
 target <- unique(xp$round)
+# storylines measured on 25 seasons (analysis/storylines.R): tags + PIR adjustments
+story <- storyline_tags(box, schedule, xp)
+xp <- apply_storylines(xp, story)
+if (file.exists("data/storyline_effects.csv")) file.copy("data/storyline_effects.csv", "docs/storyline_effects.csv", overwrite = TRUE)
+message(sprintf("Storylines: %d players tagged, %d with a points adjustment",
+                nrow(story), sum(story$adj != 0)))
 
 if (!is.null(fk)) {
   # 1. the game's chance-to-play; 2. PIR converted to the game's fantasy points
-  xp <- xp |> left_join(fk_m |> select(player_id, prob_play, jersey), by = "player_id") |>
+  xp <- xp |> left_join(fk_m |> select(player_id, prob_play, jersey, popularity), by = "player_id") |>
     mutate(p_play = if_else(!is.na(prob_play) & prob_play < 1, pmin(p_play, prob_play), p_play))
   to_fpts <- fantasy_calibration(xp, fk_m)
   xp <- xp |> mutate(xp = n_games * p_play * to_fpts(per_game),
@@ -69,7 +75,7 @@ if (!is.null(fk)) {
   coaches <- fk |> filter(pos == "HC") |> left_join(team_map, by = "fk_team") |>
     left_join(team_games, by = "team") |>
     transmute(player_id = paste0("HC", fk_id), name = toupper(paste0(last, ", ", first)), team, pos,
-              n_games = coalesce(n_games, 0L), opp_label, p_play = 1, jersey = "HC",
+              n_games = coalesce(n_games, 0L), opp_label, p_play = 1, jersey = "HC", popularity,
               xp = n_games * avg_fpts, xp_if_fit = xp, lo = xp, hi = xp, price)
   xp <- bind_rows(xp, coaches |> select(-price))
   prices <- bind_rows(prices, coaches |> select(player_id, price))
@@ -99,7 +105,9 @@ app_players <- xp |>
             xp = round(xp, 2), lo = round(lo, 1), hi = round(hi, 1),
             opp = opp_label, status, injury, p_play = round(p_play, 2),
             season = round(season_pir, 1), last5 = round(last5_pir, 1),
-            jersey = if (exists("fk") && !is.null(fk)) jersey else NA_character_)
+            jersey = if (exists("fk") && !is.null(fk)) jersey else NA_character_,
+            popularity = if (exists("fk") && !is.null(fk)) round(popularity, 3) else NA_real_,
+            adj = round(coalesce(adj, 0), 1), tags)
 jsonlite::write_json(list(
   round = target,
   updated = format(Sys.time(), "%d %b %Y %H:%M UTC", tz = "UTC"),
