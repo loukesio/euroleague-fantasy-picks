@@ -6,7 +6,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11549,Jonas,Valanciunas,C,ZAL,16.9,20.03,FALSE,1,0.102,19,P000898
 3834,Nadir,Hifi,G,PBB,16.6,20.42,FALSE,1,0.138,19,P012640
 3791,Carlik,Jones,G,PAR,16.4,19.89,FALSE,1,0.247,19,P013369
-4233,Mfiondu,Kabengele,C,DUB,15.8,18.48,FALSE,1,0.059,19,P012796
+4233,Mfiondu,Kabengele,C,DUB,15.8,18.48,FALSE,1,0.058,19,P012796
 3850,Theo,Maledon,G,RMB,15.3,23.24,FALSE,1,0.31,19,P007027
 3768,Mathias,Lessort,C,PAO,15.2,17.93,FALSE,1,0.078,19,P003842
 11487,Dario,Saric,F,EFS,14.8,16.06,FALSE,1,0.079,19,P003112
@@ -18,9 +18,9 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3805,Kendrick,Nunn,G,PAO,13.8,15.63,FALSE,1,0.091,19,P012774
 3857,Dan,Oturu,C,HTA,13.8,14.96,FALSE,1,0.039,19,P012788
 7221,Azuolas,Tubelis,F,ZAL,13.8,17.51,FALSE,1,0.285,19,P008192
-7424,Aliou,Diarra,C,VIR,13.8,21.06,FALSE,1,0.361,19,P014108
+7424,Aliou,Diarra,C,VIR,13.8,21.06,FALSE,1,0.36,19,P014108
 3775,Shavon,Shields,F,FBT,13.7,15.55,FALSE,1,0.094,19,P007831
-4247,Chris,Jones,G,CZV,13.7,15.92,FALSE,1,0.146,19,P010568
+4247,Chris,Jones,G,CZV,13.7,15.92,FALSE,1,0.147,19,P010568
 7201,Dwayne,Bacon,F,DUB,13.6,16.78,FALSE,1,0.117,19,P011286
 4252,Jean,Montero,G,OLY,13.5,22.23,TRUE,0,0.028,19,P010042
 8567,Talen,Horton-Tucker,G,FBT,13.3,14.79,FALSE,1,0.082,19,P014124
@@ -33,7 +33,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3812,Jaylen,Hoard,F,MTA,12.2,10.87,FALSE,1,0.007,19,P006835
 7218,Kameron,Taylor,F,VBC,12.2,13.13,FALSE,1,0.036,19,P011217
 3777,Will,Clyburn,F,FBT,12,12.45,FALSE,1,0.083,19,P004888
-3790,Dzanan,Musa,G,DUB,12,11.92,FALSE,1,0.009,19,P006540
+3790,Dzanan,Musa,G,DUB,12,11.92,FALSE,1,0.008,19,P006540
 3807,Elie,Okobo,G,DUB,12,12.96,FALSE,1,0.015,19,P011212
 3993,Matthew,Strazel,G,EFS,12,14.24,FALSE,1,0.043,19,P008099
 3787,Nigel,Hayes-davis,F,PAO,11.9,12.06,TRUE,0,0.034,19,P008962
@@ -65,7 +65,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11511,Chris,Duarte,G,KBA,10.5,12.23,FALSE,1,0.014,19,P014735
 3885,Georgios,Bartzokas,HC,OLY,10.4,10.83,FALSE,1,0.048,19,NA
 11545,Marcus,Carr,G,VIR,10.4,11.94,FALSE,1,0.015,19,P012707
-11547,Wendell,Moore,G,VIR,10.4,12.41,FALSE,1,0.01,19,P014737
+11547,Wendell,Moore,G,VIR,10.4,12.41,FALSE,1,0.009,19,P014737
 3884,Neal,Sako,C,VBC,10.3,12.28,FALSE,1,0.013,19,P010545
 3898,Ante,Zizic,C,BJK,10.3,10.51,TRUE,0,0.009,19,P004554
 7197,Oshae,Brissett,F,MTA,10.3,11.01,FALSE,1,0.009,19,P014127
@@ -118,6 +118,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 11515,Tremont,Waters,G,ASV,8.7,8.78,FALSE,1,0.003,19,P015165
 11516,Jae,Crowder,F,ASV,8.7,10.12,TRUE,0,0.013,19,P015166
 7237,Nathan,Reuvers,F,VBC,8.6,8.71,TRUE,0,0.003,19,P012738
+8721,Jared,Butler,G,HTA,8.6,8.08,FALSE,1,0.028,19,P014163
 8846,Tonye,Jekiri,C,PAR,8.6,11.5,FALSE,1,0.024,19,P009733
 11507,Amir,Coffey,F,HTA,8.6,5.31,FALSE,1,0.003,19,P015153
 3872,Pedro,Martinez,HC,RMB,8.5,7.22,FALSE,1,0.033,19,NA
@@ -128,7 +129,7 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3980,Aleksander,Balcerowski,C,BAR,8.3,9.49,FALSE,1,0.032,19,P007553
 11512,Aj,Lawson,G,KBA,8.3,8.76,FALSE,1,0.006,19,P014734
 11546,Bobi,Klintman,C,VIR,8.3,7.32,FALSE,1,0.001,19,P014738
-13948,Dwight,Powell,C,FBT,8.3,8.26,FALSE,1,0.005,19,P015405
+13948,Dwight,Powell,C,FBT,8.3,8.26,FALSE,1,0.006,19,P015405
 3875,Marko,Guduric,G,MIL,8.2,7.59,TRUE,0,0.014,19,P004004
 3973,Joel,Parra,F,BAR,8.2,9.67,FALSE,1,0.077,19,P007464
 7209,Lamar,Stevens,F,PAR,8.2,11,FALSE,1,0.02,19,P014009
@@ -270,14 +271,14 @@ fk_id,first,last,pos,fk_team,price,avg_fpts,injured,prob_play,popularity,matchda
 3995,Maxime,Lefevre,HC,PBB,4.7,2.78,FALSE,1,0.041,19,NA
 7234,Yankuba,Sima,C,VBC,4.7,0,FALSE,1,0.004,19,NA
 11525,Antonis,Karagiannidis,C,OLY,4.7,0,FALSE,1,0.002,19,P015126
-3936,Nikos,Rogkavopoulos,F,PAO,4.6,7.31,FALSE,1,0.128,19,P011085
+3936,Nikos,Rogkavopoulos,F,PAO,4.6,7.31,FALSE,1,0.129,19,P011085
 7219,Amath,M'baye,F,PBB,4.6,0,FALSE,1,0.004,19,NA
 7328,Kaodirichi,Akobundu-Ehiogu,C,ZAL,4.6,2.2,FALSE,1,0.005,19,P013845
 3927,Daulton,Hommes,F,PBB,4.5,3.45,FALSE,1,0.005,19,P011949
 3950,Ognjen,Dobric,F,CZV,4.5,4.45,FALSE,1,0.103,19,P004007
 3978,Eli,Ndiaye,F,RMB,4.5,0.4,FALSE,1,0.003,19,P009213
 7390,Tobias,Jensen,G,BAY,4.5,1.85,FALSE,1,0.002,19,P010726
-11541,Alvaro,Cardenas,G,VBC,4.5,4.8,FALSE,1,0.048,19,P014741
+11541,Alvaro,Cardenas,G,VBC,4.5,4.8,FALSE,1,0.049,19,P014741
 3971,Vanja,Marinkovic,G,PAR,4.4,5.39,FALSE,1,0.081,19,P004761
 11540,Mario,Saint-supery,G,VBC,4.4,3.47,FALSE,1,0.075,19,P011706
 3835,Usman,Garuba,C,RMB,4.3,0,TRUE,0,0.002,19,P007630

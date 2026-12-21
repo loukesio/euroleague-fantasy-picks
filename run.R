@@ -52,7 +52,7 @@ target <- unique(xp$round)
 
 if (!is.null(fk)) {
   # 1. the game's chance-to-play; 2. PIR converted to the game's fantasy points
-  xp <- xp |> left_join(fk_m |> select(player_id, prob_play), by = "player_id") |>
+  xp <- xp |> left_join(fk_m |> select(player_id, prob_play, jersey), by = "player_id") |>
     mutate(p_play = if_else(!is.na(prob_play) & prob_play < 1, pmin(p_play, prob_play), p_play))
   to_fpts <- fantasy_calibration(xp, fk_m)
   xp <- xp |> mutate(xp = n_games * p_play * to_fpts(per_game),
@@ -69,7 +69,7 @@ if (!is.null(fk)) {
   coaches <- fk |> filter(pos == "HC") |> left_join(team_map, by = "fk_team") |>
     left_join(team_games, by = "team") |>
     transmute(player_id = paste0("HC", fk_id), name = toupper(paste0(last, ", ", first)), team, pos,
-              n_games = coalesce(n_games, 0L), opp_label, p_play = 1,
+              n_games = coalesce(n_games, 0L), opp_label, p_play = 1, jersey = "HC",
               xp = n_games * avg_fpts, xp_if_fit = xp, lo = xp, hi = xp, price)
   xp <- bind_rows(xp, coaches |> select(-price))
   prices <- bind_rows(prices, coaches |> select(player_id, price))
@@ -98,7 +98,8 @@ app_players <- xp |>
   transmute(id = player_id, full = name, name = short_name(name), team, pos, price,
             xp = round(xp, 2), lo = round(lo, 1), hi = round(hi, 1),
             opp = opp_label, status, injury, p_play = round(p_play, 2),
-            season = round(season_pir, 1), last5 = round(last5_pir, 1))
+            season = round(season_pir, 1), last5 = round(last5_pir, 1),
+            jersey = if (exists("fk") && !is.null(fk)) jersey else NA_character_)
 jsonlite::write_json(list(
   round = target,
   updated = format(Sys.time(), "%d %b %Y %H:%M UTC", tz = "UTC"),

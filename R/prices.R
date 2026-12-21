@@ -45,6 +45,7 @@ fetch_fantasy_players <- function(token, league = 10) {
     pos        = unname(pos_map[map_chr(d, c("position", "name"))]),
     fk_team    = map_chr(d, c("team", "abbreviation")),
     price      = map_dbl(d, "quotation"),
+    jersey     = map_chr(d, "jersey", .default = NA),
     avg_fpts   = map_dbl(d, "avg_pts", .default = NA),
     injured    = map_lgl(d, "is_injured", .default = FALSE),
     prob_play  = map_dbl(d, "probability_of_playing", .default = NA),
